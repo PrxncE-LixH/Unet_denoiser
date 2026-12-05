@@ -203,10 +203,46 @@ the `main:scratch` allocation in the compiled program.
 | FP16 dense | 123 TFLOPS | 94.9 TFLOPS | 1.30× |
 | Bandwidth | 960 GB/s | 448 GB/s | 2.14× |
 
-## Next Steps (in progress)
+## INT8 Quantization
 
-- [ ] Further optimize model architecture to fit a real-time budget 
----
+Post-training static quantization (ONNX Q/DQ, per-tensor symmetric), measured at
+960×528. 
+
+### Latency
+
+| Stack / GPU | fp16 | INT8 | 
+|---|---|---|
+| TensorRT 10.15 / RTX 5060 Ti | 2.370 ms | 2.247 ms 
+| MIGraphX 2.17 / RX 7900 XTX | 1.912 ms | 2.199 ms 
+
+Medians of three 100-iteration runs, run-to-run agreement within 0.15%.
+TensorRT with `--noDataTransfers --useSpinWait`; MIGraphX via `migraphx-driver perf`.
+
+### Quality
+
+| Configuration | Held-out PSNR |
+|---|---|
+| fp32 | 33.45 dB |
+| INT8, calibration from the training distribution | 30.38 dB |
+
+A -3.07 damage with visible failure in dark and indirectly lit regions. 
+
+## INT8 Model
+[![noisy / denoised / reference Demo](assets/Screenshot_01.png)](https://youtu.be/ycyE1lwYJ9Y)
+
+- Video comparison: https://youtu.be/ycyE1lwYJ9Y
+
+### Why there was no speedup
+
+**The model is occupancy-bound, not arithmetic-bound.** It reaches only 52% of
+fp16 peak (27% of int8 peak). 
+
+INT8 raises the *peak* arithmetic rate. It cannot raise the *achieved* rate when
+the limiter is how much work is resident. It also adds cost unconditionally:
+
+```
+mlir_quant_convolution_broadcast_dequantizelinear_add_relu_quantizelinear
+```
 
 ## References
 
