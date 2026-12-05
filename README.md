@@ -228,7 +228,7 @@ TensorRT with `--noDataTransfers --useSpinWait`; MIGraphX via `migraphx-driver p
 A -3.07 damage with visible failure in dark and indirectly lit regions. 
 
 ## INT8 Model
-[![noisy / denoised / reference Demo](assets/Screenshot_01.png)](https://youtu.be/ycyE1lwYJ9Y)
+[![noisy / denoised / reference Demo](assets/Screenshot_02.png)](https://youtu.be/ycyE1lwYJ9Y)
 
 - Video comparison: https://youtu.be/ycyE1lwYJ9Y
 
